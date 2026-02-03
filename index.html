@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fareena BC Portal</title>
+    <style>
+        body { background: #f0f2f5; font-family: -apple-system, sans-serif; margin: 0; padding: 10px; text-align: center; }
+        .card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #ddd; }
+        h2 { color: #1e293b; border-bottom: 3px solid #f59e0b; display: inline-block; padding-bottom: 4px; }
+        #scratch-container { position: relative; width: 260px; height: 260px; margin: 15px auto; border: 4px solid #f59e0b; border-radius: 12px; display: none; overflow: hidden; }
+        .slot-underneath { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1; background: #fff; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 2; touch-action: none; cursor: crosshair; }
+        input { width: 85%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+        .btn { background: #1e293b; color: white; border: none; padding: 15px; width: 90%; border-radius: 8px; font-weight: bold; font-size: 16px; }
+        .qr-img { border: 2px solid #000; padding: 10px; background: white; width: 200px; height: 200px; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        .pending { color: #f59e0b; font-weight: bold; text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1 style="margin:0; color:#1e293b;">FAREENA BC</h1>
+        <p style="font-size:14px; color:gray;">Group Ledger & Payout Portal</p>
+    </div>
+
+    <div class="card">
+        <h2>1. Your Official Slot</h2>
+        <div id="login-form">
+            <p>Enter Mobile Number to Reveal Card:</p>
+            <input type="tel" id="mobileInput" placeholder="Enter 10-Digit Mobile">
+            <button class="btn" onclick="openApp()">REVEAL MY SLOT</button>
+        </div>
+
+        <div id="scratch-container">
+            <div class="slot-underneath">
+                <p style="margin:0; font-size:10px; color:gray;">PAYOUT MONTH</p>
+                <h1 id="slotVal" style="font-size: 90px; margin:0; color:#1e293b;">?</h1>
+            </div>
+            <canvas id="scratchCanvas" width="260" height="260"></canvas>
+        </div>
+        <p id="verifiedMsg" style="font-weight:bold; color:#f59e0b; margin-top:10px;"></p>
+    </div>
+
+    <div class="card">
+        <h2>2. Payment & Fine</h2>
+        <img src="https://quickchart.io/qr?text=upi://pay?pa=fareenakhan84961@okicici&pn=Fareena%20Eram%20Naqi&cu=INR&size=200" class="qr-img" alt="QR Code">
+        <p><b>UPI: fareenakhan84961@okicici</b></p>
+        <p style="color:red; font-size:12px; font-weight:bold;">₹20/Day Fine applies after Feb 12th.</p>
+    </div>
+
+    <script>
+        // SHIVA: Replace the placeholder numbers below with your 17 members' actual phone numbers
+        const memberData = {
+            "9000000001": 3, "9000000002": 4, "9000000003": 5,
+            "9000000004": 6, "9000000005": 7, "9000000006": 8,
+            "9000000007": 9, "9000000008": 10, "9000000009": 11,
+            "9000000010": 12, "9000000011": 13, "9000000012": 14,
+            "9000000013": 15, "9000000014": 16, "9000000015": 17,
+            "9000000016": 18, "9000000017": 19
+        };
+
+        function openApp() {
+            var phone = document.getElementById('mobileInput').value.trim();
+            if (!memberData[phone]) {
+                alert("Number not found in the 17-member list. Please contact Shiva.");
+                return;
+            }
+
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('scratch-container').style.display = 'block';
+            document.getElementById('slotVal').innerText = memberData[phone];
+            document.getElementById('verifiedMsg').innerText = "Verified: " + phone;
+
+            setupScratch();
+        }
+
+        function setupScratch() {
+            var canvas = document.getElementById('scratchCanvas');
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, 0, 260, 260);
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 18px Arial'; ctx.textAlign = 'center';
+            ctx.fillText('RUB TO REVEAL', 130, 135);
+
+            var isPressed = false;
+            const start = () => isPressed = true;
+            const end = () => isPressed = false;
+            
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('touchstart', (e) => { start(); e.preventDefault(); });
+            window.addEventListener('mouseup', end);
+            window.addEventListener('touchend', end);
+
+            canvas.addEventListener('mousemove', (e) => scratch(e, canvas, ctx));
+            canvas.addEventListener('touchmove', (e) => scratch(e, canvas, ctx));
+
+            function scratch(e, canvas, ctx) {
+                if (!isPressed) return;
+                var rect = canvas.getBoundingClientRect();
+                var x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+                var y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath(); ctx.arc(x, y, 35, 0, 6.28); ctx.fill();
+            }
+        }
+    </script>
+</body>
+</html>
